@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Senado de la República de Colombia 2026–2030</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --bg:#ffffff;
+    --panel:#faf8f4;
+    --line: rgba(20,20,20,0.10);
+    --brass:#9a7420;
+    --brass-soft: rgba(154,116,32,0.35);
+    --ink:#1a1a18;
+    --ink-dim:#6f6a5e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family: 'Iowan Old Style','Georgia','Times New Roman',serif; touch-action:manipulation;}
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 70px;}
+  .eyebrow{
+    font-family: 'Courier New', monospace;
+    letter-spacing:.22em;
+    font-size:11px;
+    color:var(--brass);
+    text-transform:uppercase;
+    text-align:center;
+    margin-bottom:10px;
+  }
+  h1{
+    text-align:center;
+    font-weight:400;
+    font-size:clamp(26px,4.4vw,42px);
+    margin:0 0 6px;
+    letter-spacing:.01em;
+    color:var(--ink);
+  }
+  .sub{
+    text-align:center;
+    color:var(--ink-dim);
+    font-size:14px;
+    font-family: 'Courier New', monospace;
+    margin-bottom:8px;
+  }
+  .rule{
+    width:120px;height:1px;background:var(--brass);
+    margin:22px auto 26px; opacity:.55;
+  }
+
+  .stats{
+    display:flex; justify-content:center; gap:38px; flex-wrap:wrap;
+    margin-bottom:34px;
+  }
+  .stat{text-align:center;}
+  .stat .n{font-size:22px; color:var(--brass); font-family:'Courier New',monospace;}
+  .stat .l{font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim); margin-top:3px;}
+
+  .chamber{
+    position:relative;
+    background: radial-gradient(ellipse at 50% 108%, rgba(154,116,32,0.06), transparent 60%), var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:30px 10px 6px;
+  }
+  svg{display:block; width:100%; height:auto;}
+  .seat{cursor:pointer; stroke:#ffffff; stroke-width:1.4;}
+  .seat.hit, .seat.hovered{ stroke:var(--ink); stroke-width:2.2; }
+  .podium-label{
+    fill:var(--ink-dim); font-family:'Courier New',monospace; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  }
+
+  #tooltip{
+    position:fixed; pointer-events:none; z-index:50;
+    background:#ffffff; border:1px solid var(--brass-soft); border-radius:6px;
+    padding:9px 13px; font-family:'Courier New',monospace; font-size:12px;
+    color:var(--ink); box-shadow:0 10px 28px rgba(0,0,0,.14);
+    display:none; max-width:240px; line-height:1.5;
+  }
+  #tooltip .tn{font-family:'Iowan Old Style',Georgia,serif; font-size:14.5px; color:var(--ink); margin-bottom:2px;}
+  #tooltip .tp{font-size:10.5px; letter-spacing:.04em; font-weight:bold;}
+
+  .searchrow{
+    display:flex; justify-content:center; margin:26px 0 0; gap:10px;
+  }
+  #search{
+    background:#ffffff; border:1px solid var(--line); color:var(--ink);
+    padding:9px 14px; border-radius:20px; font-family:'Courier New',monospace; font-size:16px;
+    width:320px; outline:none; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  #search::placeholder{color:#a39d8d;}
+  #search:focus{border-color:var(--brass-soft);}
+  #searchResult{
+    font-family:'Courier New',monospace; font-size:12px; color:var(--brass);
+    text-align:center; min-height:18px; margin-top:8px;
+  }
+
+  .legend{
+    margin-top:38px;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:10px 22px;
+  }
+  .legend-item{
+    display:flex; align-items:center; gap:11px;
+    padding:10px 12px; border:1px solid var(--line); border-radius:7px;
+    background:var(--panel);
+  }
+  .swatch{width:13px;height:13px;border-radius:50%; flex:0 0 auto;}
+  .legend-name{font-size:13.5px; flex:1;}
+  .legend-count{font-family:'Courier New',monospace; color:var(--brass); font-size:13px;}
+
+  .notes{
+    margin-top:46px; border-top:1px solid var(--line); padding-top:22px;
+    font-size:13.5px; color:var(--ink-dim); line-height:1.7;
+  }
+  .notes b{color:var(--ink);}
+  .notes h3{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--brass);
+    font-family:'Courier New',monospace; font-weight:400; margin:0 0 10px;
+  }
+  .source{
+    text-align:center; margin-top:40px; font-family:'Courier New',monospace;
+    font-size:10.5px; color:var(--ink-dim); letter-spacing:.06em;
+  }
+
+  .chamber-scroll{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:4px;
+  }
+  .chamber-scroll svg{ min-width:640px; }
+  .scroll-hint{
+    display:none;
+    text-align:center; font-family:'Courier New',monospace; font-size:10.5px;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim);
+    margin:0 0 10px;
+  }
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 50px;}
+    .eyebrow{font-size:9.5px; letter-spacing:.16em;}
+    .sub{font-size:11.5px;}
+    .rule{margin:16px auto 18px;}
+    .chamber{padding:20px 6px 4px; border-radius:8px;}
+    .scroll-hint{display:block;}
+    .searchrow{margin-top:20px;}
+    #search{width:88%;}
+    .legend{grid-template-columns:1fr; margin-top:28px;}
+    .legend-item{padding:9px 11px;}
+    .notes{font-size:13px; margin-top:34px;}
+  }
+</style>
+</head>
+<body>
+<div id="tooltip"></div>
+<div class="wrap">
+  <div class="eyebrow">Resolución Sala Plena CNE No. E-3328 de 2026 · 13 de julio de 2026</div>
+  <h1>Senado de la República 2026 – 2030</h1>
+  <div class="sub">102 curules · Circunscripción Nacional Ordinaria (100) + Circunscripción Especial Indígena (2)</div>
+  <div class="rule"></div>
+
+  <div class="scroll-hint">← desliza para ver todo el hemiciclo →</div>
+  <div class="chamber">
+    <div class="chamber-scroll">
+      <svg id="hemicycle" viewBox="-380 -375 760 395" width="760" height="395" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div style="text-align:center; padding:2px 0 14px;">
+      <span class="podium-label" style="font-family:'Courier New',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#6f6a5e;">— mesa directiva —</span>
+    </div>
+  </div>
+
+  <div class="searchrow">
+    <input id="search" type="text" placeholder="Buscar un senador o senadora por nombre…" autocomplete="off">
+  </div>
+  <div id="searchResult"></div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="notes">
+    <h3>Notas sobre este diagrama</h3>
+    <p><b>Fuente de los datos.</b> Nombres, partidos y curules provienen íntegramente de la Resolución Sala Plena CNE No. E-3328 de 2026 (13 de julio de 2026), que declara la elección del Senado 2026–2030 para la circunscripción ordinaria (Artículo Primero) y la circunscripción especial indígena (Artículo Segundo).</p>
+    <p><b>Agrupación.</b> Cada partido o coalición ocupa un bloque propio y compacto dentro del hemiciclo, sin mezclarse con los demás. El orden de los bloques combina el orden solicitado —Salvación Nacional, Centro Democrático, Conservador, Cambio Radical, La U, Liberal, Pacto Histórico— con la ubicación de las dos coaliciones nuevas de 2026 según cobertura de prensa: <b>Ahora Colombia</b> (Nuevo Liberalismo + MIRA + Dignidad y Compromiso) se ubicó como fuerza de centro, y <b>Alianza por Colombia</b> (Alianza Verde + En Marcha + ASI + Colombia Renaciente + Demócrata) al lado del Pacto Histórico, dado que incluye al Partido Verde. MIRA no obtuvo curul propia en 2026: sus senadoras electas llegaron dentro de la lista de Ahora Colombia. La Circunscripción Especial Indígena se ubica al extremo del hemiciclo solo por convención visual, ya que no se rige por el eje izquierda-derecha. El "Estatuto de la Oposición" (Ley 1909 de 2018) no es un partido sino el mecanismo legal con el que cada colectividad se declara gobierno, independiente u oposición, por lo que no aparece como bloque.</p>
+    <p><b>Fotografías.</b> Por el volumen de curules (102), este archivo descargable usa iniciales sobre el color de cada partido en vez de fotografías incrustadas, para que el archivo funcione sin depender de enlaces externos a imágenes. En el chat se muestran fotografías recientes de la cabeza de lista de cada partido y de los dos senadores de la circunscripción indígena.</p>
+  </div>
+
+  <div class="source">Elaborado a partir de la Resolución Sala Plena CNE No. E-3328 de 2026 · Diagrama de referencia, no es un documento oficial del CNE</div>
+</div>
+
+<script>
+const SEATS = [{"x": 244.13, "y": -30.29, "r": 8.6, "name": "Enrique Gómez Martínez", "party": "msn", "color": "#6E1423", "partyName": "Movimiento de Salvación Nacional"}, {"x": 277.87, "y": -34.48, "r": 8.6, "name": "John Alejandro Bermeo Rodríguez", "party": "msn", "color": "#6E1423", "partyName": "Movimiento de Salvación Nacional"}, {"x": 311.61, "y": -38.66, "r": 8.6, "name": "Germán Andrés Rodríguez Prieto", "party": "msn", "color": "#6E1423", "partyName": "Movimiento de Salvación Nacional"}, {"x": 345.35, "y": -42.85, "r": 8.6, "name": "Sara Jimena Castellanos Rodríguez", "party": "msn", "color": "#6E1423", "partyName": "Movimiento de Salvación Nacional"}, {"x": 99.77, "y": -46.32, "r": 8.6, "name": "Andrés Eduardo Forero Molina", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 130.61, "y": -60.64, "r": 8.6, "name": "Rafael Nieto Loaiza", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 172.36, "y": -44.44, "r": 8.6, "name": "Claudia Margarita Zuleta Murgas", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 145.18, "y": -102.99, "r": 8.6, "name": "Hernán Darío Cadavid Márquez", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 205.29, "y": -52.93, "r": 8.6, "name": "Julia Correa Nuttin", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 172.91, "y": -122.66, "r": 8.6, "name": "Carlos Manuel Meisel Vergara", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 238.21, "y": -61.41, "r": 8.6, "name": "Christian Munir Garcés Aljure", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 200.65, "y": -142.33, "r": 8.6, "name": "María Clara Posada Caicedo", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 271.13, "y": -69.9, "r": 8.6, "name": "Honorio Miguel Henríquez Pinedo", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 253.97, "y": -117.91, "r": 8.6, "name": "Josué Alirio Barrera Rodríguez", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 228.38, "y": -162.0, "r": 8.6, "name": "Esteban Quintero Cardona", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 304.06, "y": -78.39, "r": 8.6, "name": "Enrique Cabrales Baquero", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 284.8, "y": -132.22, "r": 8.6, "name": "Óscar Leonardo Villamizar Meneses", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 256.11, "y": -181.67, "r": 8.6, "name": "Juan Fernando Espinal Ramírez", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 336.98, "y": -86.88, "r": 8.6, "name": "María Angélica Guerra López", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 315.64, "y": -146.54, "r": 8.6, "name": "Juan Fernando Caicedo Callejas", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 283.84, "y": -201.34, "r": 8.6, "name": "Zandra María Bernal Rincón", "party": "cd", "color": "#13315C", "partyName": "Centro Democrático"}, {"x": 74.54, "y": -80.9, "r": 8.6, "name": "David Alejandro Barguil Assis", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 97.58, "y": -105.9, "r": 8.6, "name": "Nadya Georgette Blel Scaff", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 120.61, "y": -130.91, "r": 8.6, "name": "Miguel Ángel Barreto Castillo", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 143.65, "y": -155.91, "r": 8.6, "name": "Daniel Restrepo Carmona", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 166.69, "y": -180.91, "r": 8.6, "name": "Marcos Daniel Pineda García", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 189.73, "y": -205.92, "r": 8.6, "name": "Juan Carlos García Gómez", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 236.27, "y": -206.82, "r": 8.6, "name": "Diela Liliana Benavides Solarte", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 186.83, "y": -252.37, "r": 8.6, "name": "Luis Eduardo Díaz Mateus", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 261.85, "y": -229.21, "r": 8.6, "name": "Santiago Barreto Triana", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 207.06, "y": -279.7, "r": 8.6, "name": "Wadith Alberto Manzur Imbett", "party": "con", "color": "#1F77B4", "partyName": "Partido Conservador Colombiano"}, {"x": 67.38, "y": -127.26, "r": 8.6, "name": "Selmen David Arana Cano", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 83.29, "y": -157.31, "r": 8.6, "name": "Carlos Mario Farelo Daza", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 99.2, "y": -187.36, "r": 8.6, "name": "Didier Lobo Chinchilla", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 115.11, "y": -217.41, "r": 8.6, "name": "Edgardo Miguel Espitia Cabrales", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 131.01, "y": -247.46, "r": 8.6, "name": "José Nicolás Gómez Medina", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 146.92, "y": -277.51, "r": 8.6, "name": "Nelson Javier López Rodríguez", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 162.83, "y": -307.55, "r": 8.6, "name": "Gonzalo Dimas Baute González", "party": "cra", "color": "#E3A008", "partyName": "Coalición Cambio Radical - ALMA"}, {"x": 36.48, "y": -139.3, "r": 8.6, "name": "Alfredo Rafael Deluque Zuleta", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 45.1, "y": -172.19, "r": 8.6, "name": "Antonio José Correa Jiménez", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 53.71, "y": -205.08, "r": 8.6, "name": "Wilmer Ramiro Carrillo Mendoza", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 62.33, "y": -237.97, "r": 8.6, "name": "John Moisés Besaile Fayad", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 70.94, "y": -270.86, "r": 8.6, "name": "Ana Paola García Soto", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 79.56, "y": -303.75, "r": 8.6, "name": "Norma Hurtado Sánchez", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 116.69, "y": -327.85, "r": 8.6, "name": "María Irma Noreña Arboleda", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 59.0, "y": -342.96, "r": 8.6, "name": "Juan Carlos Garcés Rojas", "party": "u", "color": "#E8752A", "partyName": "Partido de la U"}, {"x": 11.06, "y": -211.71, "r": 8.6, "name": "Ana Paola Agudelo García", "party": "ac", "color": "#7A3FA0", "partyName": "Ahora Colombia"}, {"x": 12.83, "y": -245.66, "r": 8.6, "name": "Manuel Antonio Virguez Piraquive", "party": "ac", "color": "#7A3FA0", "partyName": "Ahora Colombia"}, {"x": 14.61, "y": -279.62, "r": 8.6, "name": "Carlos Eduardo Guevara Villabón", "party": "ac", "color": "#7A3FA0", "partyName": "Ahora Colombia"}, {"x": 16.38, "y": -313.57, "r": 8.6, "name": "María Lucía Villalba Gómez", "party": "ac", "color": "#7A3FA0", "partyName": "Ahora Colombia"}, {"x": 18.16, "y": -347.53, "r": 8.6, "name": "Jennifer Dalley Pedraza Sandoval", "party": "ac", "color": "#7A3FA0", "partyName": "Ahora Colombia"}, {"x": -23.88, "y": -107.38, "r": 8.6, "name": "Lidio Arturo García Turbay", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -31.26, "y": -140.57, "r": 8.6, "name": "Fabio Raúl Amín Saleme", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -38.63, "y": -173.76, "r": 8.6, "name": "Alix Yirley Vargas Torrado", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -16.81, "y": -211.33, "r": 8.6, "name": "Yessid Enrique Pulgar Daza", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -74.33, "y": -198.54, "r": 8.6, "name": "Gersson Vargas Valdeleón", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -19.5, "y": -245.23, "r": 8.6, "name": "Laura Ester Fortich Sánchez", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -86.25, "y": -230.38, "r": 8.6, "name": "Héctor Olimpo Espinosa Oliver", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -22.2, "y": -279.12, "r": 8.6, "name": "Óscar Hernán Sánchez León", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -98.17, "y": -262.23, "r": 8.6, "name": "Santiago Montoya Montoya", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -24.89, "y": -313.01, "r": 8.6, "name": "Camilo Andrés Torres Villalba", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -110.09, "y": -294.07, "r": 8.6, "name": "Álvaro Henry Monedero Rivera", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -27.59, "y": -346.9, "r": 8.6, "name": "María Eugenia Lopera Monsalve", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -122.01, "y": -325.91, "r": 8.6, "name": "Leonardo de Jesús Gallego Arroyave", "party": "lib", "color": "#D6212B", "partyName": "Partido Liberal Colombiano"}, {"x": -59.38, "y": -92.6, "r": 8.6, "name": "Ariel Fernando Ávila Martínez", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -77.73, "y": -121.22, "r": 8.6, "name": "Duvalier Sánchez Arango", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -96.09, "y": -149.84, "r": 8.6, "name": "John Edickson Amaya Rodríguez", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -114.44, "y": -178.46, "r": 8.6, "name": "Carlos Eduardo Enríquez Caicedo", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -132.79, "y": -207.08, "r": 8.6, "name": "Andrea Padilla Villarraga", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -122.35, "y": -251.85, "r": 8.6, "name": "José Gutemberg Macea Gómez", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -177.84, "y": -216.27, "r": 8.6, "name": "Gustavo Adolfo Moreno Hurtado", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -137.21, "y": -282.43, "r": 8.6, "name": "Luis Carlos Rúa Sánchez", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -199.44, "y": -242.53, "r": 8.6, "name": "Luis Alfonso Mejía Núñez", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -152.07, "y": -313.02, "r": 8.6, "name": "Wilder Iberson Escobar Ortiz", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -221.03, "y": -268.79, "r": 8.6, "name": "Jonathan Ferney Pulido Hernández", "party": "apc", "color": "#2E9E4F", "partyName": "Alianza por Colombia"}, {"x": -80.0, "y": -75.49, "r": 8.6, "name": "Diana Carolina Corcho Mejía", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -107.35, "y": -24.02, "r": 8.6, "name": "Pedro Hernando Flórez Porras", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -104.73, "y": -98.83, "r": 8.6, "name": "Carmen Patricia Caicedo Omar", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -140.52, "y": -31.45, "r": 8.6, "name": "Wilson Néber Arias Castillo", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -129.46, "y": -122.16, "r": 8.6, "name": "Laura Cristina Ahumada García", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -173.7, "y": -38.87, "r": 8.6, "name": "Walter Alfonso Rodríguez Chaparro", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -154.19, "y": -145.5, "r": 8.6, "name": "Aída Yolanda Avella Esquivel", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -187.23, "y": -99.45, "r": 8.6, "name": "Ferney Silva Idrobo", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -206.88, "y": -46.29, "r": 8.6, "name": "Yuly Esmeralda Hernández Silva", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -178.92, "y": -168.83, "r": 8.6, "name": "Carlos Alberto Benavides Mora", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -217.25, "y": -115.4, "r": 8.6, "name": "Sandra Claudia Chindoy Jamioy", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -240.06, "y": -53.72, "r": 8.6, "name": "Jorge Alejandro Ocampo Giraldo", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -203.65, "y": -192.17, "r": 8.6, "name": "María Eugenia Londoño Ocampo", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -234.57, "y": -152.9, "r": 8.6, "name": "Alex Xavier Flórez Hernández", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -258.02, "y": -108.75, "r": 8.6, "name": "Kamelia Edith Zuluaga Navarro", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -273.24, "y": -61.14, "r": 8.6, "name": "Agmeth José Escaf Tijerino", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -228.38, "y": -215.5, "r": 8.6, "name": "Yaini Isabel Contreras Jiménez", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -263.05, "y": -171.46, "r": 8.6, "name": "Cristian Kevin Gómez Paz", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -289.35, "y": -121.96, "r": 8.6, "name": "Isabel Cristina Zuleta López", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -306.42, "y": -68.57, "r": 8.6, "name": "Martín Alonso Caicedo Carabalí", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -253.1, "y": -238.84, "r": 8.6, "name": "Deisy Johana Osorio Márquez", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -282.76, "y": -202.86, "r": 8.6, "name": "David Ricardo Racero Mayorca", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -307.33, "y": -163.25, "r": 8.6, "name": "Deyci Alejandra Omaña Ortiz", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -326.4, "y": -120.7, "r": 8.6, "name": "Orlando Miguel de la Hoz García", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -339.6, "y": -75.99, "r": 8.6, "name": "Mary Jurado Palomino", "party": "ph", "color": "#C41E6B", "partyName": "Pacto Histórico"}, {"x": -312.54, "y": -30.29, "r": 8.6, "name": "Jesús Omero Cuasapud Chaspuengal", "party": "ind", "color": "#A85C1F", "partyName": "Circunscripción Especial Indígena"}, {"x": -346.38, "y": -33.57, "r": 8.6, "name": "Martha Isabel Peralta Epieyu", "party": "ind", "color": "#A85C1F", "partyName": "Circunscripción Especial Indígena"}];
+const PARTIES = [{"key": "msn", "name": "Movimiento de Salvación Nacional", "color": "#6E1423", "count": 4}, {"key": "cd", "name": "Centro Democrático", "color": "#13315C", "count": 17}, {"key": "con", "name": "Partido Conservador Colombiano", "color": "#1F77B4", "count": 10}, {"key": "cra", "name": "Coalición Cambio Radical - ALMA", "color": "#E3A008", "count": 7}, {"key": "u", "name": "Partido de la U", "color": "#E8752A", "count": 8}, {"key": "ac", "name": "Ahora Colombia", "color": "#7A3FA0", "count": 5}, {"key": "lib", "name": "Partido Liberal Colombiano", "color": "#D6212B", "count": 13}, {"key": "apc", "name": "Alianza por Colombia", "color": "#2E9E4F", "count": 11}, {"key": "ph", "name": "Pacto Histórico", "color": "#C41E6B", "count": 25}, {"key": "ind", "name": "Circunscripción Especial Indígena", "color": "#A85C1F", "count": 2}];
+
+function initials(name){
+  return name.split(' ').filter(w=>w.length>1 || /[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+
+const svg = document.getElementById('hemicycle');
+const ns = 'http://www.w3.org/2000/svg';
+
+SEATS.forEach((s, idx)=>{
+  const g = document.createElementNS(ns,'g');
+
+  const c = document.createElementNS(ns,'circle');
+  c.setAttribute('cx', s.x);
+  c.setAttribute('cy', s.y);
+  c.setAttribute('r', s.r);
+  c.setAttribute('fill', s.color);
+  c.classList.add('seat');
+  c.dataset.idx = idx;
+  c.setAttribute('pointer-events','none');
+  g.appendChild(c);
+
+  const t = document.createElementNS(ns,'text');
+  t.setAttribute('x', s.x);
+  t.setAttribute('y', s.y + 2.6);
+  t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','6.2');
+  t.setAttribute('font-family',"'Courier New',monospace");
+  t.setAttribute('fill','rgba(255,255,255,.92)');
+  t.setAttribute('pointer-events','none');
+  t.textContent = initials(s.name);
+  g.appendChild(t);
+
+  // larger invisible hit-area for reliable tapping on touch screens
+  const hit = document.createElementNS(ns,'circle');
+  hit.setAttribute('cx', s.x);
+  hit.setAttribute('cy', s.y);
+  hit.setAttribute('r', s.r + 5.5);
+  hit.setAttribute('fill', 'rgba(0,0,0,0.001)');
+  hit.setAttribute('pointer-events', 'all');
+  hit.style.cursor = 'pointer';
+  hit.style.touchAction = 'manipulation';
+  hit.style.webkitTapHighlightColor = 'transparent';
+  g.appendChild(hit);
+
+  svg.appendChild(g);
+
+  hit.addEventListener('mousemove', (e)=>{ showTip(e, s); c.classList.add('hovered'); });
+  hit.addEventListener('mouseleave', ()=>{ hideTip(); c.classList.remove('hovered'); });
+  hit.addEventListener('click', (e)=>{ e.preventDefault(); openPhoto(s); });
+});
+
+function openPhoto(s){
+  const q = encodeURIComponent(s.name + ' senador Colombia 2026');
+  const url = 'https://www.google.com/search?tbm=isch&q=' + q;
+  // use a real anchor + programmatic click: window.open() alone is
+  // frequently blocked by Safari/iOS's popup blocker even from a tap
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+const tip = document.getElementById('tooltip');
+function showTip(e, s){
+  tip.style.display='block';
+  tip.style.left = (e.clientX + 16) + 'px';
+  tip.style.top = (e.clientY + 12) + 'px';
+  tip.innerHTML = `<div class="tn">${s.name}</div><div class="tp" style="color:${s.color}">${s.partyName}</div><div style="margin-top:4px;color:#9a7420;font-size:10px;">clic para ver foto reciente ↗</div>`;
+}
+function hideTip(){ tip.style.display='none'; }
+
+const legend = document.getElementById('legend');
+PARTIES.forEach(p=>{
+  const div = document.createElement('div');
+  div.className='legend-item';
+  div.innerHTML = `<span class="swatch" style="background:${p.color}"></span>
+                    <span class="legend-name">${p.name}</span>
+                    <span class="legend-count">${p.count}</span>`;
+  legend.appendChild(div);
+});
+
+const search = document.getElementById('search');
+const resultEl = document.getElementById('searchResult');
+function normalize(str){
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+search.addEventListener('input', ()=>{
+  const q = normalize(search.value.trim());
+  document.querySelectorAll('.seat').forEach(el=>el.classList.remove('hit'));
+  if(q.length < 2){ resultEl.textContent=''; return; }
+  const matches = SEATS.map((s,i)=>({s,i})).filter(o=>normalize(o.s.name).includes(q));
+  if(matches.length===0){ resultEl.textContent = 'Sin resultados'; return; }
+  matches.forEach(m=>{
+    document.querySelector(`.seat[data-idx="${m.i}"]`).classList.add('hit');
+  });
+  resultEl.textContent = matches.length===1
+    ? `${matches[0].s.name} · ${matches[0].s.partyName}`
+    : `${matches.length} coincidencias`;
+});
+</script>
+</body>
+</html>
